@@ -4,6 +4,7 @@ import allure
 
 from api_methods.create_order_method import CreateOrderMethod
 from data import data, wrong_data, wrong_data_1, wrong_data_2
+from data import Error
 
 class TestCreateOeder:
     
@@ -34,7 +35,7 @@ class TestCreateOeder:
             response = CreateOrderMethod.create_order('', logged_in_user_token)
         
         assert response.status_code == 400
-        assert response.json() == {"success": False, "message": "Ingredient ids must be provided"}
+        assert response.json() == Error.NO_INGREDIENTS
 
     @allure.title('Ошибка при создании заказа неавторизованным пользователем')
     @allure.description('Проверяется, что при попытке создать заказ неавторизованным пользователем возвращается ошибка авторизации')
@@ -43,7 +44,7 @@ class TestCreateOeder:
             response = CreateOrderMethod.create_order(data, '')
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "message": "You should be authorised"}
+        assert response.json() == Error.UNAUTHORIZED
 
     @allure.title('Ошибка при создании заказа неавторизованным пользователем с неверным хэшем ингредиентов')
     @allure.description('Проверяется, что при попытке создать заказ неавторизованным пользователем с неврным хэшем ингредиентов возвращается ошибка авторизации')
@@ -53,7 +54,7 @@ class TestCreateOeder:
             response = CreateOrderMethod.create_order(data, '')
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "message": "You should be authorised"}
+        assert response.json() == Error.UNAUTHORIZED
 
     @allure.title('Ошибка при создании заказа неавторизованным пользователем без ингредиентов')
     @allure.description('Проверяется, что при попытке создать заказ неавторизованным пользователем без ингредиентов возвращается ошибка авторизации')
@@ -62,4 +63,4 @@ class TestCreateOeder:
             response = CreateOrderMethod.create_order('', '')
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "message": "You should be authorised"}
+        assert response.json() == Error.UNAUTHORIZED

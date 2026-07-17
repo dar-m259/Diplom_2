@@ -3,6 +3,7 @@ import allure
 
 from api_methods.user_methods import UserMethods
 from helpers import login_data, wrong_field, empty_field, optional_cleanup_logged_in
+from data import Error
 
 class TestLoginUser:
     
@@ -27,7 +28,7 @@ class TestLoginUser:
             response = UserMethods.login_user(wrong_field(login_data(created_user_data_and_cleanup), field))
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "message": "email or password are incorrect"}
+        assert response.json() == Error.INCORRECT_EMAIL_PASSWORD
 
     @allure.title('Ошибка неверного логина и пароля при авторизации пользователя')
     @allure.description('Проверяется, что при попытке войти в профиль с неверным логином и паролем возвращается ошибка неверных данных')
@@ -36,7 +37,7 @@ class TestLoginUser:
             response = UserMethods.login_user(login_data(user_data))
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "message": "email or password are incorrect"}
+        assert response.json() == Error.INCORRECT_EMAIL_PASSWORD
 
     @allure.title('Ошибка пустого поля {field} при авторизации пользователя')
     @allure.description('Проверяется, что при попытке войти в профиль с пустым полем логина или пароля возвращается ошибка неверных данных')
@@ -46,7 +47,7 @@ class TestLoginUser:
             response = UserMethods.login_user(empty_field(login_data(created_user_data_and_cleanup), field))
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "message": "email or password are incorrect"}
+        assert response.json() == Error.INCORRECT_EMAIL_PASSWORD
 
     @allure.title('Ошибка всех пустых полей при авторизации пользователя')
     @allure.description('Проверяется, что при попытке войти в профиль с пустыми полями логина и пароля возвращается ошибка неверных данных')
@@ -56,4 +57,4 @@ class TestLoginUser:
             response = UserMethods.login_user(empty_fields)
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "message": "email or password are incorrect"}       
+        assert response.json() == Error.INCORRECT_EMAIL_PASSWORD       

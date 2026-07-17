@@ -3,6 +3,7 @@ import allure
 
 from api_methods.user_methods import UserMethods
 from helpers import empty_field, wrong_field, optional_cleanup_not_logged_in
+from data import Error
 
 class TestRegisterUser:
     
@@ -26,7 +27,7 @@ class TestRegisterUser:
         optional_cleanup_not_logged_in(response, created_user_data_and_cleanup)
 
         assert response.status_code == 403
-        assert response.json() == {"success": False, "message": "User already exists"}
+        assert response.json() == Error.EXISTING_USER
 
     @allure.title('Ошибка создания пользователя с существующим логином')
     @allure.description('Проверяется, что при попытке создать в системе пользователя c существующим логином возвращается ошибка')
@@ -35,7 +36,7 @@ class TestRegisterUser:
             response = UserMethods.register_user(wrong_field(created_user_data_and_cleanup.copy(), 'password'))
 
         assert response.status_code == 403
-        assert response.json() == {"success": False, "message": "User already exists"}
+        assert response.json() == Error.EXISTING_USER
 
     @allure.title('Ошибка пустого поля {field} при создании пользователя')
     @allure.description('Проверяется, что при попытке создать пользователя, оставив поле логин, пароль или имя пустым, возвращается ошибка')
@@ -46,7 +47,7 @@ class TestRegisterUser:
         optional_cleanup_not_logged_in(response, user_data)
 
         assert response.status_code == 403
-        assert response.json() == {"success": False, "message": "Email, password and name are required fields"}
+        assert response.json() == Error.REQUIRED_FIELDS
 
     @allure.title('Ошибка всех пустых полей при создании пользователя')
     @allure.description('Проверяется, что при попытке создать пользователя, оставив все поля пустыми, возвращается ошибка')
@@ -57,4 +58,4 @@ class TestRegisterUser:
         optional_cleanup_not_logged_in(response, empty_fields)
 
         assert response.status_code == 403
-        assert response.json() == {"success": False, "message": "Email, password and name are required fields"}
+        assert response.json() == Error.REQUIRED_FIELDS
